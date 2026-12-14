@@ -64,13 +64,19 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
 .note{background:var(--card);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:.92rem;color:var(--muted)}
 .spacer{flex:1}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:.9rem;display:none;z-index:9}
+.pad,.addr,.big,.amt{direction:ltr}
+[dir=rtl] .back{transform:scaleX(-1)}
+[dir=rtl] .net{text-align:start}
+[dir=rtl] #hBal{text-align:right!important}
+[dir=rtl] #hBal>span:last-child{transform:scaleX(-1)}
+[dir=rtl] #ra,[dir=rtl] #rca,[dir=rtl] #xAd,[dir=rtl] #ptx,[dir=rtl] #aEm,[dir=rtl] #aPw,[dir=rtl] #pAmt,[dir=rtl] #xAmt,[dir=rtl] #adA,[dir=rtl] #adE,[dir=rtl] #sc,[dir=rtl] #psc,[dir=rtl] #rct{direction:ltr;text-align:left}
 </style>
 </head>
 <body>
 <div class="app">
 
 <section class="screen on" id="home">
-  <div class="top"><div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#FFC83D"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#1A1400"/></svg>Buraq</div></div>
+  <div class="top"><div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#FFC83D"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#1A1400"/></svg>Buraq</div><button class="chip" id="lang"></button></div>
   <div class="hero"><small>Send money abroad in USDT</small><h1>Fast. Simple.<br>Anywhere.</h1></div>
   <button class="card" id="hBal" style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer;margin-bottom:18px"><span><small style="color:var(--muted);display:block">Wallet balance</small><b id="hBalVal" style="font-size:1.5rem">Sign in to see your balance</b></span><span style="color:var(--gold);font-size:1.4rem">›</span></button>
   <div class="acts">
@@ -259,6 +265,7 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <div class="top"><button class="back" data-go="w1" aria-label="Back">‹</button><b>Admin</b><span style="width:30px"></span></div>
   <h2>Payments to confirm <span id="cO"></span></h2><div id="lO"></div>
   <h2>Withdrawals <span id="cW"></span></h2><div id="lW"></div>
+  <h2>Users (tap to select)</h2><div id="lU"></div>
   <h2>Adjust a balance</h2>
   <input id="adE" type="email" placeholder="User email" autocapitalize="off">
   <input id="adA" type="number" step="0.01" placeholder="Amount" min="0" style="margin-top:8px">
@@ -498,7 +505,7 @@ function startAdmin(){
     sn.docs.sort(byNew).forEach(d=>{const w=d.data();
       L.appendChild(card([w.amount+" $ to "+w.address,w.email,"ID: "+d.id],[["Completed (send first)",()=>payout(w,d.id)],["Reject",()=>d.ref.update({status:"rejected"}),1]]))})},e=>toast("Withdrawals: "+e.code)));
 }
-$("wAdm").onclick=()=>{startAdmin();show("adm")};
+$("wAdm").onclick=()=>{startAdmin();loadUsers();show("adm")};
 const adj=async sign=>{
   const em=$("adE").value.trim().toLowerCase(),a=sign*Math.abs(r2(parseFloat($("adA").value)||0)),n=$("adN").value.trim()||"Adjustment";$("adErr").textContent="";
   if(!em||!a){$("adErr").textContent="Enter the email and an amount.";return}
@@ -508,9 +515,97 @@ const adj=async sign=>{
     const uid=q.docs[0].id,ledger=db.collection("ledger").doc();
     await db.runTransaction(async t=>{const cur=await bOf(t,uid);if(cur+a<0)throw new Error("Balance can't go below 0");
       t.set(db.doc("balances/"+uid),{balance:r2(cur+a)});t.set(ledger,{uid,amount:a,type:"adjust",note:n,created_at:now()})});
-    toast("Done");$("adE").value="";$("adA").value="";$("adN").value=""
+    toast("Done");loadUsers();$("adE").value="";$("adA").value="";$("adN").value=""
   }catch(e){$("adErr").textContent=e.message||"Failed"}};
 $("adAdd").onclick=()=>adj(1);$("adSub").onclick=()=>adj(-1);
+
+async function loadUsers(){
+  try{
+    const [us,bs]=await Promise.all([db.collection("users").get(),db.collection("balances").get()]);
+    const m={};bs.forEach(d=>{m[d.id]=d.data().balance});
+    const L=$("lU");L.textContent="";
+    us.docs.forEach(d=>{const e=d.data().email;
+      const b=document.createElement("button");b.className="ghost";b.style.cssText="margin:6px 0;display:flex;justify-content:space-between;direction:ltr";
+      const a=document.createElement("span");a.textContent=e;const c=document.createElement("b");c.textContent=(typeof m[d.id]==="number"?m[d.id]:0).toFixed(2)+" $";
+      b.append(a,c);b.onclick=()=>{$("adE").value=e;$("adA").focus()};L.appendChild(b)});
+  }catch(e){toast("Users: "+(e.code||e.message))}
+}
+
+// ---- Language (Arabic / English) ----
+let LANG="ar";try{LANG=localStorage.getItem("lang")||"ar"}catch(_){}
+$("lang").textContent=LANG==="ar"?"English":"العربية";
+$("lang").onclick=()=>{try{localStorage.setItem("lang",LANG==="ar"?"en":"ar")}catch(_){}location.reload()};
+if(LANG==="ar"){
+const AR={
+"Buraq":"براق","Send money abroad in USDT":"حوّل الأموال إلى الخارج بعملة USDT","Fast. Simple.":"سريع. بسيط.","Anywhere.":"لأي مكان.",
+"Wallet balance":"رصيد المحفظة","Sign in to see your balance":"سجّل الدخول لتشوف رصيدك",
+"Send":"إرسال","Receive":"استلام","Wallet":"المحفظة","Help":"مساعدة","Network":"الشبكة","Fee":"العمولة","Minimum":"الحد الأدنى",
+"How it works":"كيف يعمل","Enter the amount and the receiver's wallet address.":"اكتب المبلغ وعنوان محفظة المستلم.",
+"Pay the total to our wallet in USDT.":"ادفع المجموع لمحفظتنا بعملة USDT.","We confirm your payment and send it to the receiver.":"منتأكد من دفعتك ومنرسلها للمستلم.",
+"Send USDT":"إرسال USDT","Choose network":"اختر الشبكة",
+"Make sure the receiver's wallet supports the same network. Sending on the wrong network can lose the funds.":"تأكد إنو محفظة المستلم بتدعم نفس الشبكة. الإرسال على شبكة غلط ممكن يضيّع المبلغ.",
+"Selected":"مختارة","Tron network":"شبكة ترون","Coming soon":"قريباً",
+"Enter the amount the receiver gets ($)":"اكتب المبلغ اللي بدك يوصل للمستلم ($)","Send to":"الإرسال إلى","Name & address ›":"الاسم والعنوان ›",
+"Continue":"متابعة","Enter an amount first.":"اكتب المبلغ أولاً.","Amount":"المبلغ","Your name":"اسمك","Receiver name":"اسم المستلم",
+"Receiver wallet address (USDT – TRC20)":"عنوان محفظة المستلم (USDT – TRC20)",
+"The address starts with T and is 34 characters. Double-check it, transfers can't be reversed.":"العنوان بيبدأ بحرف T وطوله 34 حرف. دقّق فيه، التحويل ما بيرجع.",
+"Your WhatsApp or Telegram":"رقم واتساب أو يوزر تلغرام","So we can reach you about this order.":"لنتواصل معك بخصوص الطلب.",
+"Continue to pay":"متابعة للدفع","Enter your name.":"اكتب اسمك.","Enter the receiver name.":"اكتب اسم المستلم.",
+"Invalid wallet address. It must start with T and be 34 characters.":"عنوان المحفظة غير صحيح. لازم يبدأ بـ T وطوله 34 حرف.",
+"Enter your WhatsApp or Telegram so we can reach you.":"اكتب واتساب أو تلغرام لنتواصل معك.",
+"Order ID":"رقم الطلب","Receiver gets":"المستلم بياخد","Total":"المجموع",
+"Send exactly this amount to this address (USDT – TRC20):":"ابعت هالمبلغ بالضبط على هالعنوان (USDT – TRC20):",
+"Copy address":"نسخ العنوان","After sending, tap \"I paid\". We will confirm receipt and forward it to the receiver.":"بعد ما تبعت اضغط \"أنا دفعت\". رح نتأكد من وصول المبلغ ونحوّل للمستلم.",
+"I paid":"أنا دفعت","Copied ✓":"تم النسخ ✓","Select the address and copy it manually":"حدّد العنوان وانسخه يدوي",
+"Could not save the order. Please try again.":"ما قدرنا نحفظ الطلب. جرّب مرة ثانية.",
+"Order received ⚡":"وصلنا طلبك ⚡","Keep it and send it to us if you have questions.":"احتفظ فيه وابعته لنا إذا بدك تسأل.","New order":"طلب جديد",
+"Receive USDT":"استلام USDT","Create your link. Anyone can pay through it, and we forward the money to your wallet minus our fee.":"اعمل رابطك. أي حدا بيقدر يدفع عن طريقو، ونحوّل المبلغ لمحفظتك بعد خصم عمولتنا.",
+"Your wallet address (USDT – TRC20)":"عنوان محفظتك (USDT – TRC20)","Your WhatsApp or Telegram (optional)":"واتساب أو تلغرام (اختياري)",
+"We use it to tell you when your money is sent.":"منستعملو لنخبرك لما نبعتلك مصاريك.","Fee:":"العمولة:",", deducted from the amount you receive.":"، بتنخصم من المبلغ اللي بتستلمو.",
+"Create my link":"اعمل رابطي","Code":"الكود","Your link is ready":"رابطك جاهز","Send this link to the person who wants to pay you.":"ابعت هالرابط للشخص اللي بدو يدفعلك.",
+"Copy link":"نسخ الرابط","Share":"مشاركة","When they pay, we confirm the payment and send the amount minus the fee to your wallet.":"لما يدفع، منتأكد من الدفعة ومنرسل المبلغ بعد خصم العمولة لمحفظتك.",
+"Done":"تم","Select the link and copy it manually":"حدّد الرابط وانسخه يدوي","Select the link and copy it":"حدّد الرابط وانسخه",
+"Sharing isn't supported here. Copy the link instead.":"المشاركة غير مدعومة هون. انسخ الرابط.",
+"Pay":"ادفع لـ","Receiver wallet:":"محفظة المستلم:","Buraq Wallet account":"حساب محفظة براق","Amount you send (USDT)":"المبلغ اللي رح تبعتو (USDT)","You send":"إنت بتبعت",
+"Open a valid payment link first.":"افتح رابط دفع صحيح أولاً.","Amount is too small.":"المبلغ صغير كتير.","This link is not valid":"هالرابط غير صحيح",
+"Transaction ID (TXID)":"رقم العملية (TXID)","You can copy it from your wallet after sending. We use it to confirm your payment.":"بتقدر تنسخو من محفظتك بعد الإرسال. منستعملو لنتأكد من دفعتك.",
+"Paste the transaction ID (TXID). It is 64 letters and numbers.":"الصق رقم العملية (TXID). هو 64 حرف ورقم.",
+"Sign in":"تسجيل الدخول","Your wallet shows the money we received for you.":"محفظتك بتعرض المبالغ اللي استلمناها إلك.","Email":"الإيميل","Password":"كلمة السر",
+"Create a new account":"إنشاء حساب جديد","Create account":"إنشاء حساب","I already have an account":"عندي حساب",
+"Enter a valid email and a password of at least 8 characters.":"اكتب إيميل صحيح وكلمة سر من 8 أحرف على الأقل.",
+"This email already has an account. Sign in instead.":"هالإيميل إلو حساب. سجّل دخول.","Wrong email or password.":"الإيميل أو كلمة السر غلط.",
+"Password is too weak.":"كلمة السر ضعيفة.","Invalid email.":"إيميل غير صحيح.","Email sign-in is not enabled yet.":"تسجيل الدخول بالإيميل غير مفعّل.","Something went wrong. Try again.":"صار خطأ. جرّب مرة ثانية.",
+"The balance updates after we confirm a payment sent to you.":"الرصيد بيتحدّث بعد ما نتأكد من دفعة مبعوتة إلك.",
+"My payment link":"رابط الدفع الخاص فيي","Admin panel":"لوحة الإدارة","Recent activity":"آخر العمليات","Withdraw":"سحب","Sign out":"تسجيل الخروج","Payment link copied":"تم نسخ رابط الدفع",
+"Balance":"الرصيد","Amount to withdraw (USDT)":"المبلغ المراد سحبه (USDT)","Request withdrawal":"طلب سحب","Amount is more than your balance.":"المبلغ أكبر من رصيدك.",
+"Could not send the request. Try again.":"ما قدرنا نرسل الطلب. جرّب مرة ثانية.","Withdrawal requested. We will send it soon.":"تم طلب السحب. رح نرسلو قريباً.",
+"Support link is not set yet":"رابط الدعم غير مفعّل بعد",
+"Admin":"الإدارة","Payments to confirm":"دفعات للتأكيد","Withdrawals":"طلبات السحب","Users (tap to select)":"المستخدمون (اضغط للاختيار)","Adjust a balance":"تعديل رصيد",
+"Add +":"إضافة +","Subtract −":"خصم −","Credit wallet":"أضف للرصيد","Mark done":"تم الإرسال","Reject":"رفض","Completed (send first)":"تم (ابعت أول)",
+"Ahmed":"أحمد","Ali":"علي","+963... or @username":"+963... أو @username","At least 8 characters":"8 أحرف على الأقل","Paste it after you send":"الصقه بعد ما تبعت",
+"User email":"إيميل المستخدم","Note":"ملاحظة","Back":"رجوع","Delete":"مسح"
+};
+const RX=[
+[/^(\d+(?:\.\d+)?)% \(min (.+?) \$\)$/,"$1% (أقل شي $2 $)"],
+[/^Fee (.+) \$ • Total (.+) \$$/,"العمولة $1 $ • المجموع $2 $"],
+[/^Minimum amount is (.+) \$\.$/,"أقل مبلغ للتحويل هو $1 $."],
+[/^Minimum withdrawal is (.+) \$\.$/,"أقل مبلغ للسحب هو $1 $."],
+[/^(.+) receives$/,"$1 بيستلم"],
+[/^Adjustment • (.+)$/,"تعديل • $1"],
+[/^Payment from (.+) • (.+)$/,"دفعة من $1 • $2"],
+[/^Withdrawal to (.+) • (.+)$/,"سحب إلى $1 • $2"]
+];
+const trText=v=>{const k=v.trim();if(!k)return v;if(Object.prototype.hasOwnProperty.call(AR,k))return v.replace(k,()=>AR[k]);
+  for(const [r,t] of RX){if(r.test(k))return v.replace(k,()=>k.replace(r,t))}return v};
+const trNode=n=>{
+  if(n.nodeType===3){const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)){
+    ["placeholder","aria-label"].forEach(a=>{const x=n.getAttribute(a);if(x&&Object.prototype.hasOwnProperty.call(AR,x))n.setAttribute(a,AR[x])});
+    n.childNodes.forEach(trNode)}};
+document.documentElement.lang="ar";document.documentElement.dir="rtl";document.title="براق | حوّل USDT بسرعة";
+trNode(document.body);
+new MutationObserver(ms=>ms.forEach(m=>{if(m.type==="characterData")trNode(m.target);else m.addedNodes.forEach(trNode)})).observe(document.body,{childList:true,subtree:true,characterData:true});
+}
 </script>
 </body>
 </html>
