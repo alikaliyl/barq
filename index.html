@@ -291,6 +291,7 @@ const CONFIG = {
   MIN_AMOUNT: 5,
   PAY_ADDRESS: "TKz61T8xfEBkuYChtYYaEV41uaXsPRxNfr",
   ADMIN_EMAIL: "baselsparow123@gmail.com",
+  ALERT_URL: "https://buraq-alerts.baselsparow123.workers.dev",
   SUPPORT_URL: "",          // e.g. https://t.me/your_username
   FIREBASE_PROJECT: "buraq-72ee3",     // projectId from Firebase
   FIREBASE_API_KEY: "AIzaSyBz0d9Dx4Lfn3qP2sOBgyHU3XZWA9PBtBc"      // apiKey from Firebase (not a secret)
@@ -355,7 +356,7 @@ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(CONFIG.PAY_A
 $("paid").onclick=async()=>{
   $("paid").disabled=true;$("e3").textContent="";
   try{
-    await saveOrder(order);
+    await saveOrder(order);notify({kind:"order",type:order.type,amount:order.total,id:order.public_id});
     $("oid2").textContent=order.public_id;show("s4");
   }catch(e){$("e3").textContent="Could not save the order. Please try again.";$("paid").disabled=false}
 };
@@ -365,6 +366,7 @@ $("again").onclick=()=>{v="";draw();$("copy").textContent="Copy address";$("toVa
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const b64d=x=>JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,"+").replace(/_/g,"/")))));
 const rid=n=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint8Array(n);crypto.getRandomValues(r);return Array.from(r,x=>a[x%a.length]).join("")};
+function notify(o){if(!CONFIG.ALERT_URL)return;fetch(CONFIG.ALERT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(()=>{})}
 async function saveOrder(o){
   if(!CONFIG.FIREBASE_PROJECT){console.log("Demo mode: order not saved",o);return}
   const f={};
@@ -416,7 +418,7 @@ $("pPaid").onclick=async()=>{
   const tx=$("ptx").value.trim();
   if(!/^[0-9a-fA-F]{64}$/.test(tx)){$("ep2").textContent="Paste the transaction ID (TXID). It is 64 letters and numbers.";return}
   $("pPaid").disabled=true;$("ep2").textContent="";pord.txid_in=tx.toLowerCase();
-  try{await saveOrder(pord);$("oid2").textContent=pord.public_id;show("s4")}
+  try{await saveOrder(pord);notify({kind:"order",type:"receive",amount:pord.total,id:pord.public_id});$("oid2").textContent=pord.public_id;show("s4")}
   catch(e){$("ep2").textContent="Could not save the order. Please try again.";$("pPaid").disabled=false}};
 $("again").addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search);$("ptx").value="";$("pAmt").value="";$("pCopy").textContent="Copy address";$("rcn").value="";$("rca").value="";$("rct").value="";$("sc").value="";$("psc").value=""});
 loadLink();
@@ -467,7 +469,7 @@ $("xGo").onclick=async()=>{
   else if(!tron.test(ad))e="Invalid wallet address. It must start with T and be 34 characters.";
   $("xErr").textContent=e;if(e)return;
   $("xGo").disabled=true;
-  try{await db.collection("withdrawals").add({uid:user.uid,email:user.email,amount:a,address:ad,status:"pending",created_at:new Date().toISOString()});
+  try{const wr=await db.collection("withdrawals").add({uid:user.uid,email:user.email,amount:a,address:ad,status:"pending",created_at:new Date().toISOString()});notify({kind:"withdrawal",amount:a,id:wr.id});
     $("xAmt").value="";$("xAd").value="";toast("Withdrawal requested. We will send it soon.");show("w1")}
   catch(x){$("xErr").textContent="Could not send the request. Try again."}
   $("xGo").disabled=false};
