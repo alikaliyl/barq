@@ -7,90 +7,128 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0E1512;--card:#17211C;--ink:#EEF4F0;--muted:#8FA298;--line:#26352D;--gold:#FFC83D;--gold-ink:#1A1400;--warn:#FF9B6B}
+:root{--bg:#0E1512;--card:#17211C;--ink:#EEF4F0;--muted:#8FA298;--line:#26352D;--gold:#FFC83D;--gold-ink:#1A1400;--warn:#FF9B6B;--ok:#4FD1A1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .app{max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px}
-.screen{display:none;flex:1;flex-direction:column}
-.screen.on{display:flex}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.back{background:none;border:0;color:var(--ink);font-size:1.6rem;padding:4px 8px;cursor:pointer}
-.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.9rem;color:var(--muted)}
-.chip b{color:var(--ink)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.5rem}
+.back{background:none;border:0;color:var(--ink);font-size:1.8rem;padding:2px 10px 2px 0;cursor:pointer}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.9rem;color:var(--ink);cursor:pointer;font-family:inherit}
+.chip small{color:var(--muted);font-weight:400}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.4rem}
 .logo svg{width:34px;height:34px}
-h1{font-size:2.1rem;line-height:1.35;margin:40px 0 8px;font-weight:800}
-.sub{color:var(--muted);margin:0 0 28px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hero{margin:26px 0 22px}
+.hero small{color:var(--muted)}
+.hero h1{font-size:2.4rem;font-weight:800;margin:0;line-height:1.2}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.act{background:none;border:0;color:var(--ink);font:inherit;font-weight:600;font-size:.9rem;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.act i{width:54px;height:54px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.act svg{width:26px;height:26px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:1.05rem;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--gold-ink);display:grid;place-items:center;font-size:.85rem}
+.step span{color:var(--muted);font-size:.93rem}
 button.main{font:inherit;font-weight:800;font-size:1.05rem;width:100%;border:0;border-radius:14px;padding:15px;background:var(--gold);color:var(--gold-ink);cursor:pointer}
 button.main:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
 button.ghost{font:inherit;font-weight:600;width:100%;background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:14px;padding:12px;margin-top:10px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.amt{text-align:center;margin:18px 0 6px;direction:ltr;font-size:3.6rem;font-weight:800;line-height:1.1}
-.amt span{color:var(--muted)}
-.amt.empty{color:var(--muted)}
-.sum{font-size:.95rem;color:var(--muted);text-align:center;min-height:1.6em}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0;direction:ltr}
-.pad button{font:inherit;font-size:1.6rem;font-weight:600;background:none;border:0;color:var(--ink);padding:14px 0;border-radius:14px;cursor:pointer}
+.lbl{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;margin-top:14px}
+.tt{width:26px;height:26px;border-radius:50%;background:var(--ok);color:#06251A;display:grid;place-items:center;font-weight:800}
+.amt{text-align:center;margin:10px 0 2px;font-size:3.6rem;font-weight:800;line-height:1.1}
+.amt span{color:var(--muted)}.amt.empty{color:var(--muted)}
+.sum{font-size:.92rem;color:var(--muted);text-align:center;min-height:1.6em}
+.to{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;cursor:pointer;width:100%;color:var(--ink);font:inherit;font-weight:600}
+.to span{color:var(--muted);font-weight:400;font-size:.9rem}
+.quick{display:flex;gap:10px;justify-content:center;margin:2px 0 6px}
+.quick button{font:inherit;font-weight:800;color:var(--gold);background:none;border:0;padding:6px 10px;cursor:pointer}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 10px}
+.pad button{font:inherit;font-size:1.6rem;font-weight:600;background:none;border:0;color:var(--ink);padding:13px 0;border-radius:14px;cursor:pointer}
 .pad button:active{background:var(--card)}
+.net{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.net.off{opacity:.45;cursor:not-allowed}
+.net .ic{width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.75rem}
+.net .m{flex:1}.net .m b{display:block}.net .m small{color:var(--muted)}
+.tag{background:#2A3A12;color:var(--gold);border-radius:8px;padding:2px 8px;font-size:.75rem;font-weight:600}
 label{display:block;font-weight:600;margin:14px 0 6px}
 input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px}
-input[dir=ltr]{text-align:left}
 .hint{font-size:.85rem;color:var(--muted);margin-top:4px}
 .err{color:var(--warn);font-size:.92rem;min-height:1.4em;margin-top:8px}
 .row{display:flex;justify-content:space-between;padding:4px 0}
 .row.t{border-top:1.5px dashed var(--line);margin-top:6px;padding-top:10px;font-weight:800;font-size:1.15rem}
-.addr{direction:ltr;text-align:left;word-break:break-all;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,monospace;font-size:.9rem}
-.big{direction:ltr;text-align:center;font-size:2.2rem;font-weight:800;color:var(--gold);margin:8px 0 14px}
+.addr{word-break:break-all;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,monospace;font-size:.9rem}
+.big{text-align:center;font-size:2.2rem;font-weight:800;color:var(--gold);margin:8px 0 14px}
 .note{background:var(--card);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:.92rem;color:var(--muted)}
 .spacer{flex:1}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:.9rem;display:none;z-index:9}
 </style>
 </head>
 <body>
 <div class="app">
 
-<!-- الرئيسية -->
 <section class="screen on" id="home">
-  <div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#FFC83D"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#1A1400"/></svg>Buraq</div>
-  <h1>Send USDT<br>to anyone, fast</h1>
-  <p class="sub">Enter the amount, add the receiver's address, and we deliver it.</p>
+  <div class="top"><div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#FFC83D"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#1A1400"/></svg>Buraq</div></div>
+  <div class="hero"><small>Send money abroad in USDT</small><h1>Fast. Simple.<br>Anywhere.</h1></div>
+  <div class="acts">
+    <button class="act" id="aSend"><i><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i>Send</button>
+    <button class="act" id="aRecv"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></i>Receive</button>
+    <button class="act" id="aTrack"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Track</button>
+    <button class="act" id="aHelp"><i><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i>Help</button>
+  </div>
   <div class="card">
     <div class="row"><span>Network</span><b>TRC20</b></div>
     <div class="row"><span>Fee</span><b id="hRate"></b></div>
     <div class="row"><span>Minimum</span><b id="hMin"></b></div>
   </div>
+  <h2>How it works</h2>
+  <div class="card">
+    <div class="step"><b>1</b><span>Enter the amount and the receiver's wallet address.</span></div>
+    <div class="step"><b>2</b><span>Pay the total to our wallet in USDT.</span></div>
+    <div class="step"><b>3</b><span>We confirm your payment and send it to the receiver.</span></div>
+  </div>
   <div class="spacer"></div>
-  <button class="main" id="start">Send USDT</button>
+  <button class="main" id="start" style="margin-top:18px">Send USDT</button>
 </section>
 
-<!-- Amount -->
+<section class="screen" id="net">
+  <div class="top"><button class="back" data-go="s1" aria-label="Back">‹</button><b>Choose network</b><span style="width:30px"></span></div>
+  <div class="note" style="margin-top:6px">Make sure the receiver's wallet supports the same network. Sending on the wrong network can lose the funds.</div>
+  <button class="net" id="netTron"><span class="ic">TRX</span><span class="m"><b>TRC20 <span class="tag">Selected</span></b><small>Tron network</small></span></button>
+  <button class="net off" disabled><span class="ic">ETH</span><span class="m"><b>ERC20</b><small>Coming soon</small></span></button>
+  <button class="net off" disabled><span class="ic">BNB</span><span class="m"><b>BEP20</b><small>Coming soon</small></span></button>
+  <button class="net off" disabled><span class="ic">TON</span><span class="m"><b>TON</b><small>Coming soon</small></span></button>
+</section>
+
 <section class="screen" id="s1">
-  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><div class="chip">Network <b>TRC20</b></div></div>
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><button class="chip" id="chipNet"><span class="dot"></span><small>Network</small> TRC20 ⇅</button></div>
+  <div class="lbl"><span class="tt">₮</span>Send USDT</div>
   <div class="amt empty" id="amt">0<span>.00</span></div>
   <div class="sum" id="sum">Enter the amount the receiver gets ($)</div>
+  <button class="to" id="toBtn">Send to <span id="toVal">Name & address ›</span></button>
   <div class="spacer"></div>
+  <div class="quick"><button data-q="10">$10</button><button data-q="25">$25</button><button data-q="50">$50</button><button data-q="100">$100</button></div>
   <div class="pad" id="pad"></div>
   <div class="err" id="e1" role="alert"></div>
-  <button class="main" id="n1" disabled>Next</button>
+  <button class="main" id="n1" disabled>Continue</button>
 </section>
 
-<!-- التفاصيل -->
 <section class="screen" id="s2">
-  <div class="top"><button class="back" data-go="s1" aria-label="Back">‹</button><div class="chip">Amount <b id="d2"></b></div></div>
+  <div class="top"><button class="back" data-go="s1" aria-label="Back">‹</button><div class="chip" style="cursor:default"><small>Amount</small> <b id="d2"></b></div></div>
   <label for="sn">Your name</label><input id="sn" autocomplete="name" placeholder="Ahmed">
   <label for="rn">Receiver name</label><input id="rn" placeholder="Ali">
   <label for="ra">Receiver wallet address (USDT – TRC20)</label>
-  <input id="ra" dir="ltr" placeholder="T..." autocapitalize="off" spellcheck="false">
+  <input id="ra" placeholder="T..." autocapitalize="off" spellcheck="false">
   <div class="hint">The address starts with T and is 34 characters. Double-check it, transfers can't be reversed.</div>
   <div class="err" id="e2" role="alert"></div>
   <div class="spacer"></div>
   <button class="main" id="n2">Continue to pay</button>
 </section>
 
-<!-- الدفع -->
 <section class="screen" id="s3">
-  <div class="top"><button class="back" data-go="s2" aria-label="Back">‹</button><div class="chip">Order ID <b id="oid" dir="ltr"></b></div></div>
+  <div class="top"><button class="back" data-go="s2" aria-label="Back">‹</button><div class="chip" style="cursor:default"><small>Order ID</small> <b id="oid"></b></div></div>
   <div class="card">
     <div class="row"><span>Receiver gets</span><b id="pA"></b></div>
     <div class="row"><span>Fee</span><b id="pF"></b></div>
@@ -106,16 +144,73 @@ input[dir=ltr]{text-align:left}
   <button class="main" id="paid">I paid</button>
 </section>
 
-<!-- تم -->
 <section class="screen" id="s4">
   <div class="spacer"></div>
-  <h1 style="margin-top:0">Order received ⚡</h1>
-  <p class="sub">Order ID <b id="oid2" dir="ltr"></b><br>Keep it and send it to us if you have questions.</p>
+  <h1 style="margin:0 0 8px;font-size:2rem">Order received ⚡</h1>
+  <p style="color:var(--muted)">Order ID <b id="oid2" style="color:var(--ink)"></b><br>Keep it and send it to us if you have questions.</p>
   <div class="spacer"></div>
   <button class="main" id="again">New order</button>
 </section>
 
+<section class="screen" id="r1">
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><div class="chip" style="cursor:default"><small>Network</small> TRC20</div></div>
+  <h1 style="font-size:1.8rem;margin:14px 0 4px">Receive USDT</h1>
+  <p style="color:var(--muted);margin:0">Create your link. Anyone can pay through it, and we forward the money to your wallet minus our fee.</p>
+  <label for="rcn">Your name</label><input id="rcn" autocomplete="name" placeholder="Ali">
+  <label for="rca">Your wallet address (USDT – TRC20)</label>
+  <input id="rca" placeholder="T..." autocapitalize="off" spellcheck="false">
+  <div class="hint">The address starts with T and is 34 characters. Double-check it, transfers can't be reversed.</div>
+  <div class="note">Fee: <b id="rFee"></b>, deducted from the amount you receive.</div>
+  <div class="err" id="er1" role="alert"></div>
+  <div class="spacer"></div>
+  <button class="main" id="rMake">Create my link</button>
+</section>
+
+<section class="screen" id="r2">
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><div class="chip" style="cursor:default"><small>Code</small> <b id="rCode"></b></div></div>
+  <h1 style="font-size:1.8rem;margin:14px 0 4px">Your link is ready</h1>
+  <p style="color:var(--muted);margin:0 0 14px">Send this link to the person who wants to pay you.</p>
+  <div class="addr" id="rLink"></div>
+  <button class="ghost" id="rCopy">Copy link</button>
+  <button class="ghost" id="rShare">Share</button>
+  <div class="note">When they pay, we confirm the payment and send the amount minus the fee to your wallet.</div>
+  <div class="spacer"></div>
+  <button class="main" data-go="home">Done</button>
+</section>
+
+<section class="screen" id="p1">
+  <div class="top"><div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#FFC83D"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#1A1400"/></svg>Buraq</div><div class="chip" style="cursor:default"><small>Network</small> TRC20</div></div>
+  <div class="lbl" style="margin-top:22px"><span class="tt">₮</span>Pay <b id="pName"></b></div>
+  <div class="hint" style="text-align:center">Receiver wallet: <span id="pShort"></span></div>
+  <label for="pAmt">Amount you send (USDT)</label>
+  <input id="pAmt" type="number" inputmode="decimal" min="1" step="0.01" placeholder="100">
+  <div class="card" style="margin-top:14px">
+    <div class="row"><span>You send</span><b id="pY">0.00 $</b></div>
+    <div class="row"><span>Fee</span><b id="pF2">0.00 $</b></div>
+    <div class="row t"><span id="pWho"></span><span id="pN">0.00 $</span></div>
+  </div>
+  <label for="psn">Your name</label><input id="psn" autocomplete="name" placeholder="Ahmed">
+  <div class="err" id="ep1" role="alert"></div>
+  <div class="spacer"></div>
+  <button class="main" id="pNext">Continue to pay</button>
+</section>
+
+<section class="screen" id="p2">
+  <div class="top"><button class="back" data-go="p1" aria-label="Back">‹</button><div class="chip" style="cursor:default"><small>Order ID</small> <b id="pOid"></b></div></div>
+  <p style="margin:12px 0 6px">Send exactly this amount to this address (USDT – TRC20):</p>
+  <div class="big" id="pPayTot"></div>
+  <div class="addr" id="pPayAddr"></div>
+  <button class="ghost" id="pCopy">Copy address</button>
+  <label for="ptx">Transaction ID (TXID)</label>
+  <input id="ptx" placeholder="Paste it after you send" autocapitalize="off" spellcheck="false">
+  <div class="hint">You can copy it from your wallet after sending. We use it to confirm your payment.</div>
+  <div class="err" id="ep2" role="alert"></div>
+  <div class="spacer"></div>
+  <button class="main" id="pPaid">I paid</button>
+</section>
+
 </div>
+<div id="toast" role="status"></div>
 <script>
 // ===== Settings: edit these values =====
 const CONFIG = {
@@ -123,16 +218,22 @@ const CONFIG = {
   MIN_FEE: 1,
   MIN_AMOUNT: 5,
   PAY_ADDRESS: "TKz61T8xfEBkuYChtYYaEV41uaXsPRxNfr",
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: ""
+  SUPPORT_URL: "",          // e.g. https://t.me/your_username
+  FIREBASE_PROJECT: "buraq-72ee3",     // projectId from Firebase
+  FIREBASE_API_KEY: "AIzaSyBz0d9Dx4Lfn3qP2sOBgyHU3XZWA9PBtBc"      // apiKey from Firebase (not a secret)
 };
-// ====================================
+// =======================================
 const $=id=>document.getElementById(id);
 const show=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)};
+let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",2200)};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
 $("hRate").textContent=(CONFIG.FEE_RATE*100)+"% (min "+CONFIG.MIN_FEE+" $)";
 $("hMin").textContent=CONFIG.MIN_AMOUNT+" $";
-$("start").onclick=()=>show("s1");
+$("start").onclick=$("aSend").onclick=()=>show("s1");
+$("aTrack").onclick=()=>toast("Order tracking is coming soon");
+$("aHelp").onclick=()=>CONFIG.SUPPORT_URL?window.open(CONFIG.SUPPORT_URL,"_blank"):toast("Support link is not set yet");
+$("chipNet").onclick=()=>show("net");
+$("netTron").onclick=()=>show("s1");
 
 let v="";
 const r2=n=>Math.round(n*100)/100;
@@ -145,19 +246,21 @@ function draw(){
   $("sum").textContent=c.a>0?"Fee "+c.fee.toFixed(2)+" $ • Total "+c.total.toFixed(2)+" $":"Enter the amount the receiver gets ($)";
   $("n1").disabled=!(c.a>0);
 }
-const keys=["1","2","3","4","5","6","7","8","9",".","0","⌫"];
-keys.forEach(k=>{const b=document.createElement("button");b.textContent=k;b.setAttribute("aria-label",k==="⌫"?"Delete":k);
+["1","2","3","4","5","6","7","8","9",".","0","⌫"].forEach(k=>{const b=document.createElement("button");b.textContent=k;b.setAttribute("aria-label",k==="⌫"?"Delete":k);
   b.onclick=()=>{
     if(k==="⌫")v=v.slice(0,-1);
     else if(k==="."){if(!v.includes("."))v=(v||"0")+"."}
     else{if(v.includes(".")&&v.split(".")[1].length>=2)return;if(v.length>=8)return;v=(v==="0")?k:v+k}
     draw()};
   $("pad").appendChild(b)});
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{v=b.dataset.q;draw()});
 draw();
 
-$("n1").onclick=()=>{const c=calc();
+function toDetails(){const c=calc();
+  if(!(c.a>0)){$("e1").textContent="Enter an amount first.";return}
   if(c.a<CONFIG.MIN_AMOUNT){$("e1").textContent="Minimum amount is "+CONFIG.MIN_AMOUNT+" $.";return}
-  $("e1").textContent="";$("d2").textContent=c.a.toFixed(2)+" $";show("s2")};
+  $("e1").textContent="";$("d2").textContent=c.a.toFixed(2)+" $";show("s2")}
+$("n1").onclick=$("toBtn").onclick=toDetails;
 
 const tron=/^T[1-9A-HJ-NP-Za-km-z]{33}$/;
 let order=null;
@@ -166,8 +269,9 @@ $("n2").onclick=()=>{
   if(!sn)e="Enter your name.";else if(!rn)e="Enter the receiver name.";
   else if(!tron.test(ra))e="Invalid wallet address. It must start with T and be 34 characters.";
   $("e2").textContent=e;if(e)return;
+  $("toVal").textContent=rn+" ›";
   const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/-/g,"").slice(0,16);
-  order={public_id:id,sender_name:sn,receiver_name:rn,receiver_address:ra,amount:c.a,fee:c.fee,total:c.total,status:"pending"};
+  order={public_id:id,type:"send",sender_name:sn,receiver_name:rn,receiver_address:ra,amount:c.a,fee:c.fee,total:c.total,status:"pending"};
   $("pA").textContent=c.a.toFixed(2)+" $";$("pF").textContent=c.fee.toFixed(2)+" $";$("pT").textContent=c.total.toFixed(2)+" $";
   $("payTot").textContent=c.total.toFixed(2)+" USDT";$("payAddr").textContent=CONFIG.PAY_ADDRESS;$("oid").textContent=id;
   $("e3").textContent="";$("paid").disabled=false;show("s3")};
@@ -177,16 +281,70 @@ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(CONFIG.PAY_A
 $("paid").onclick=async()=>{
   $("paid").disabled=true;$("e3").textContent="";
   try{
-    if(CONFIG.SUPABASE_URL){
-      const r=await fetch(CONFIG.SUPABASE_URL+"/rest/v1/orders",{method:"POST",
-        headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY,Prefer:"return=minimal"},
-        body:JSON.stringify(order)});
-      if(!r.ok)throw new Error("save");
-    }else console.log("Demo mode: order not saved",order);
+    await saveOrder(order);
     $("oid2").textContent=order.public_id;show("s4");
   }catch(e){$("e3").textContent="Could not save the order. Please try again.";$("paid").disabled=false}
 };
-$("again").onclick=()=>{v="";draw();$("copy").textContent="Copy address";["sn","rn","ra"].forEach(i=>$(i).value="");show("home")};
+$("again").onclick=()=>{v="";draw();$("copy").textContent="Copy address";$("toVal").textContent="Name & address ›";["sn","rn","ra"].forEach(i=>$(i).value="");show("home")};
+
+// ---- Receive flow ----
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=x=>JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,"+").replace(/_/g,"/")))));
+const rid=n=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint8Array(n);crypto.getRandomValues(r);return Array.from(r,x=>a[x%a.length]).join("")};
+async function saveOrder(o){
+  if(!CONFIG.FIREBASE_PROJECT){console.log("Demo mode: order not saved",o);return}
+  const f={};
+  Object.entries({...o,created_at:new Date().toISOString()}).forEach(([k,v])=>{if(v!=null)f[k]=typeof v==="number"?{doubleValue:v}:{stringValue:String(v)}});
+  const u="https://firestore.googleapis.com/v1/projects/"+CONFIG.FIREBASE_PROJECT+"/databases/(default)/documents/orders?documentId="+encodeURIComponent(o.public_id)+"&key="+CONFIG.FIREBASE_API_KEY;
+  const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:f})});
+  if(!r.ok)throw new Error("save");
+}
+$("rFee").textContent=(CONFIG.FEE_RATE*100)+"% (min "+CONFIG.MIN_FEE+" $)";
+$("aRecv").onclick=()=>show("r1");
+let link="";
+$("rMake").onclick=()=>{
+  const n=$("rcn").value.trim().slice(0,40),a=$("rca").value.trim();let e="";
+  if(!n)e="Enter your name.";else if(!tron.test(a))e="Invalid wallet address. It must start with T and be 34 characters.";
+  $("er1").textContent=e;if(e)return;
+  const code="BRQ-"+rid(4);
+  link=location.origin+location.pathname+"#r="+b64e({n,a,c:code});
+  $("rCode").textContent=code;$("rLink").textContent=link;$("rCopy").textContent="Copy link";show("r2")};
+$("rCopy").onclick=async()=>{try{await navigator.clipboard.writeText(link);$("rCopy").textContent="Copied ✓"}catch(_){toast("Select the link and copy it manually")}};
+$("rShare").onclick=()=>{navigator.share?navigator.share({title:"Pay me with Buraq",url:link}).catch(()=>{}):toast("Sharing isn't supported here. Copy the link instead.")};
+
+let rcv=null,pord=null;
+function loadLink(){
+  const m=location.hash.match(/^#r=([\w-]+)$/);if(!m)return;
+  try{
+    const d=b64d(m[1]);
+    if(!d||typeof d.n!=="string"||!d.n.trim()||!tron.test(d.a)||!/^BRQ-[A-Z2-9]{4}$/.test(d.c))throw 0;
+    rcv={n:d.n.slice(0,40),a:d.a,c:d.c};
+    $("pName").textContent=rcv.n;$("pWho").textContent=rcv.n+" receives";
+    $("pShort").textContent=rcv.a.slice(0,6)+"…"+rcv.a.slice(-6);
+    show("p1");
+  }catch(e){toast("This link is not valid")}
+}
+function pcalc(){const t=r2(parseFloat($("pAmt").value)||0);const fee=t>0?r2(Math.max(t*CONFIG.FEE_RATE,CONFIG.MIN_FEE)):0;return{t,fee,net:r2(t-fee)}}
+$("pAmt").oninput=()=>{const c=pcalc();$("pY").textContent=c.t.toFixed(2)+" $";$("pF2").textContent=c.fee.toFixed(2)+" $";$("pN").textContent=Math.max(c.net,0).toFixed(2)+" $"};
+$("pNext").onclick=()=>{
+  const c=pcalc(),sn=$("psn").value.trim().slice(0,40);let e="";
+  if(!rcv)e="Open a valid payment link first.";
+  else if(c.t<CONFIG.MIN_AMOUNT)e="Minimum amount is "+CONFIG.MIN_AMOUNT+" $.";
+  else if(c.net<=0)e="Amount is too small.";
+  else if(!sn)e="Enter your name.";
+  $("ep1").textContent=e;if(e)return;
+  pord={public_id:rcv.c+"-"+rid(4),type:"receive",link_code:rcv.c,sender_name:sn,receiver_name:rcv.n,receiver_address:rcv.a,amount:c.net,fee:c.fee,total:c.t,status:"pending"};
+  $("pPayTot").textContent=c.t.toFixed(2)+" USDT";$("pPayAddr").textContent=CONFIG.PAY_ADDRESS;$("pOid").textContent=pord.public_id;
+  $("ep2").textContent="";$("pPaid").disabled=false;show("p2")};
+$("pCopy").onclick=async()=>{try{await navigator.clipboard.writeText(CONFIG.PAY_ADDRESS);$("pCopy").textContent="Copied ✓"}catch(_){toast("Select the address and copy it manually")}};
+$("pPaid").onclick=async()=>{
+  const tx=$("ptx").value.trim();
+  if(!/^[0-9a-fA-F]{64}$/.test(tx)){$("ep2").textContent="Paste the transaction ID (TXID). It is 64 letters and numbers.";return}
+  $("pPaid").disabled=true;$("ep2").textContent="";pord.txid_in=tx.toLowerCase();
+  try{await saveOrder(pord);$("oid2").textContent=pord.public_id;show("s4")}
+  catch(e){$("ep2").textContent="Could not save the order. Please try again.";$("pPaid").disabled=false}};
+$("again").addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search);$("ptx").value="";$("pAmt").value="";$("pCopy").textContent="Copy address";$("rcn").value="";$("rca").value=""});
+loadLink();
 </script>
 </body>
 </html>
