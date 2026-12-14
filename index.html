@@ -72,6 +72,7 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
 <section class="screen on" id="home">
   <div class="top"><div class="logo"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#FFC83D"/><path d="M18 4 8 18h7l-2 10 11-15h-7z" fill="#1A1400"/></svg>Buraq</div></div>
   <div class="hero"><small>Send money abroad in USDT</small><h1>Fast. Simple.<br>Anywhere.</h1></div>
+  <button class="card" id="hBal" style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer;margin-bottom:18px"><span><small style="color:var(--muted);display:block">Wallet balance</small><b id="hBalVal" style="font-size:1.5rem">Sign in to see your balance</b></span><span style="color:var(--gold);font-size:1.4rem">›</span></button>
   <div class="acts">
     <button class="act" id="aSend"><i><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i>Send</button>
     <button class="act" id="aRecv"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></i>Receive</button>
@@ -235,6 +236,8 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <div class="note">The balance updates after we confirm a payment sent to you.</div>
   <button class="ghost" id="wLink">My payment link</button>
   <div class="addr" id="wLinkBox" hidden style="margin-top:10px"></div>
+  <button class="ghost" id="wAdm" hidden>Admin panel</button>
+  <h2 style="font-size:1rem;margin:18px 0 6px">Recent activity</h2><div id="wHist"></div>
   <div class="spacer"></div>
   <button class="main" id="wDraw">Withdraw</button>
   <button class="ghost" id="wOut">Sign out</button>
@@ -252,6 +255,18 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <button class="main" id="xGo">Request withdrawal</button>
 </section>
 
+<section class="screen" id="adm">
+  <div class="top"><button class="back" data-go="w1" aria-label="Back">‹</button><b>Admin</b><span style="width:30px"></span></div>
+  <h2>Payments to confirm <span id="cO"></span></h2><div id="lO"></div>
+  <h2>Withdrawals <span id="cW"></span></h2><div id="lW"></div>
+  <h2>Adjust a balance</h2>
+  <input id="adE" type="email" placeholder="User email" autocapitalize="off">
+  <input id="adA" type="number" step="0.01" placeholder="Amount (+ or -)" style="margin-top:8px">
+  <input id="adN" placeholder="Note" style="margin-top:8px">
+  <div class="err" id="adErr" role="alert"></div>
+  <button class="main" id="adGo">Apply</button>
+</section>
+
 </div>
 <div id="toast" role="status"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -264,6 +279,7 @@ const CONFIG = {
   MIN_FEE: 1,
   MIN_AMOUNT: 5,
   PAY_ADDRESS: "TKz61T8xfEBkuYChtYYaEV41uaXsPRxNfr",
+  ADMIN_EMAIL: "baselsparow123@gmail.com",
   SUPPORT_URL: "",          // e.g. https://t.me/your_username
   FIREBASE_PROJECT: "buraq-72ee3",     // projectId from Firebase
   FIREBASE_API_KEY: "AIzaSyBz0d9Dx4Lfn3qP2sOBgyHU3XZWA9PBtBc"      // apiKey from Firebase (not a secret)
@@ -397,13 +413,22 @@ loadLink();
 // ---- Accounts & wallet ----
 firebase.initializeApp({apiKey:CONFIG.FIREBASE_API_KEY,authDomain:CONFIG.FIREBASE_PROJECT+".firebaseapp.com",projectId:CONFIG.FIREBASE_PROJECT});
 const auth=firebase.auth(),db=firebase.firestore();
-let user=null,unsub=null,signup=false,bal=0;
+let user=null,unsub=null,signup=false,bal=0,admUnsub=[],first={o:true,w:true},hUnsub=null;
 auth.onAuthStateChanged(u=>{
-  user=u;if(unsub){unsub();unsub=null}
+  user=u;if(unsub){unsub();unsub=null}if(hUnsub){hUnsub();hUnsub=null}admUnsub.forEach(f=>f());admUnsub=[];first={o:true,w:true};$("hBalVal").textContent=u?"…":"Sign in to see your balance";
   if(u){$("wMail").textContent=u.email;
-    unsub=db.doc("balances/"+u.uid).onSnapshot(d=>{const x=d.exists?d.data().balance:0;bal=typeof x==="number"?x:0;$("wBal").textContent=bal.toFixed(2)+" $"},()=>{$("wBal").textContent="—"})}
+    db.doc("users/"+u.uid).set({email:u.email},{merge:true}).catch(()=>{});
+    $("wAdm").hidden=u.email!==CONFIG.ADMIN_EMAIL;
+    hUnsub=db.collection("ledger").where("uid","==",u.uid).onSnapshot(sn=>{
+      const H=$("wHist");H.textContent="";
+      sn.docs.map(d=>d.data()).sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||"")).slice(0,10).forEach(x=>{
+        const r=document.createElement("div");r.className="row";
+        const a=document.createElement("span");a.textContent=(x.note||x.type)+" • "+(x.created_at||"").slice(0,10);
+        const b=document.createElement("b");b.textContent=(x.amount>0?"+":"")+Number(x.amount).toFixed(2)+" $";
+        r.append(a,b);H.appendChild(r)})},()=>{});
+    unsub=db.doc("balances/"+u.uid).onSnapshot(d=>{const x=d.exists?d.data().balance:0;bal=typeof x==="number"?x:0;$("wBal").textContent=bal.toFixed(2)+" $";$("hBalVal").textContent=bal.toFixed(2)+" $"},()=>{$("wBal").textContent="—";$("hBalVal").textContent="—"})}
 });
-$("aWallet").onclick=()=>show(user?"w1":"a1");
+$("aWallet").onclick=$("hBal").onclick=()=>show(user?"w1":"a1");
 $("aSw").onclick=()=>{signup=!signup;$("aTitle").textContent=signup?"Create account":"Sign in";$("aGo").textContent=signup?"Create account":"Sign in";$("aSw").textContent=signup?"I already have an account":"Create a new account"};
 $("aGo").onclick=async()=>{
   const em=$("aEm").value.trim(),pw=$("aPw").value;$("aErr").textContent="";
@@ -430,6 +455,61 @@ $("xGo").onclick=async()=>{
     $("xAmt").value="";$("xAd").value="";toast("Withdrawal requested. We will send it soon.");show("w1")}
   catch(x){$("xErr").textContent="Could not send the request. Try again."}
   $("xGo").disabled=false};
+
+// ---- Admin panel (owner only; real protection is in the Firestore rules) ----
+const now=()=>new Date().toISOString();
+const bOf=async(t,uid)=>{const b=await t.get(db.doc("balances/"+uid));return b.exists&&typeof b.data().balance==="number"?b.data().balance:0};
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},250)}catch(_){}}
+function card(lines,btns){
+  const d=document.createElement("div");d.className="card";d.style.marginTop="10px";
+  lines.forEach(t=>{const p=document.createElement("div");p.textContent=t;p.style.wordBreak="break-all";d.appendChild(p)});
+  const r=document.createElement("div");r.style.cssText="display:flex;gap:8px;margin-top:10px";
+  btns.forEach(([t,f,g])=>{const b=document.createElement("button");b.textContent=t;b.className=g?"ghost":"main";b.style.cssText="margin:0;padding:10px;flex:1";
+    b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){toast("Failed: "+(e.message||e));b.disabled=false}};r.appendChild(b)});
+  d.appendChild(r);return d}
+const byNew=(a,b)=>(b.data().created_at||"").localeCompare(a.data().created_at||"");
+async function credit(o,id){
+  const oref=db.doc("orders/"+id),ledger=db.collection("ledger").doc();
+  await db.runTransaction(async t=>{
+    const od=await t.get(oref);if(od.data().status!=="pending")throw new Error("Already handled");
+    const cur=await bOf(t,o.receiver_uid);
+    t.set(db.doc("balances/"+o.receiver_uid),{balance:r2(cur+o.amount)});
+    t.set(ledger,{uid:o.receiver_uid,amount:o.amount,type:"credit",ref:id,note:"Payment from "+o.sender_name,created_at:now()});
+    t.update(oref,{status:"credited"})})}
+async function payout(w,id){
+  const wref=db.doc("withdrawals/"+id),ledger=db.collection("ledger").doc();
+  await db.runTransaction(async t=>{
+    const wd=await t.get(wref);if(wd.data().status!=="pending")throw new Error("Already handled");
+    const cur=await bOf(t,w.uid);if(cur<w.amount)throw new Error("Balance is lower than the request");
+    t.set(db.doc("balances/"+w.uid),{balance:r2(cur-w.amount)});
+    t.set(ledger,{uid:w.uid,amount:-w.amount,type:"withdrawal",ref:id,note:"Withdrawal to "+w.address.slice(0,6)+"…",created_at:now()});
+    t.update(wref,{status:"completed"})})}
+function startAdmin(){
+  if(admUnsub.length)return;
+  admUnsub.push(db.collection("orders").where("status","==","pending").onSnapshot(sn=>{
+    if(!first.o)sn.docChanges().forEach(c=>{if(c.type==="added"){beep();toast("New payment order")}});first.o=false;
+    const L=$("lO");L.textContent="";$("cO").textContent="("+sn.size+")";
+    sn.docs.sort(byNew).forEach(d=>{const o=d.data();
+      const btns=[o.receiver_uid?["Credit wallet",()=>credit(o,d.id)]:["Mark done",()=>d.ref.update({status:"completed"})],["Reject",()=>d.ref.update({status:"rejected"}),1]];
+      L.appendChild(card([o.type.toUpperCase()+" • receiver gets "+o.amount+" $ (paid "+o.total+" $, fee "+o.fee+" $)","From: "+o.sender_name+" • "+(o.contact||"-"),"To: "+o.receiver_name+(o.receiver_uid?" (wallet)":" • "+o.receiver_address),"TXID: "+(o.txid_in||"-"),"ID: "+d.id],btns))})},e=>toast("Orders: "+e.code)));
+  admUnsub.push(db.collection("withdrawals").where("status","==","pending").onSnapshot(sn=>{
+    if(!first.w)sn.docChanges().forEach(c=>{if(c.type==="added"){beep();toast("New withdrawal request")}});first.w=false;
+    const L=$("lW");L.textContent="";$("cW").textContent="("+sn.size+")";
+    sn.docs.sort(byNew).forEach(d=>{const w=d.data();
+      L.appendChild(card([w.amount+" $ to "+w.address,w.email,"ID: "+d.id],[["Completed (send first)",()=>payout(w,d.id)],["Reject",()=>d.ref.update({status:"rejected"}),1]]))})},e=>toast("Withdrawals: "+e.code)));
+}
+$("wAdm").onclick=()=>{startAdmin();show("adm")};
+$("adGo").onclick=async()=>{
+  const em=$("adE").value.trim().toLowerCase(),a=r2(parseFloat($("adA").value)||0),n=$("adN").value.trim()||"Adjustment";$("adErr").textContent="";
+  if(!em||!a){$("adErr").textContent="Enter the email and an amount (+ or -).";return}
+  try{
+    const q=await db.collection("users").where("email","==",em).limit(1).get();
+    if(q.empty){$("adErr").textContent="No user with this email. They must sign in once.";return}
+    const uid=q.docs[0].id,ledger=db.collection("ledger").doc();
+    await db.runTransaction(async t=>{const cur=await bOf(t,uid);if(cur+a<0)throw new Error("Balance can't go below 0");
+      t.set(db.doc("balances/"+uid),{balance:r2(cur+a)});t.set(ledger,{uid,amount:a,type:"adjust",note:n,created_at:now()})});
+    toast("Done");$("adE").value="";$("adA").value="";$("adN").value=""
+  }catch(e){$("adErr").textContent=e.message||"Failed"}};
 </script>
 </body>
 </html>
