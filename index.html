@@ -2,6 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buraq | Send USDT fast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -234,12 +235,15 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <div class="spacer"></div>
   <button class="main" id="aGo">Sign in</button>
   <button class="ghost" id="aSw">Create a new account</button>
+  <button class="ghost" id="aFg">Forgot password?</button>
 </section>
 
 <section class="screen" id="w1">
   <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><div class="chip" style="cursor:default" id="wMail"></div></div>
   <div class="hero" style="margin:20px 0"><small>Wallet balance</small><h1 id="wBal">0.00 $</h1></div>
   <div class="note">The balance updates after we confirm a payment sent to you.</div>
+  <label for="wName">Name shown to the person who pays you</label>
+  <input id="wName" placeholder="Ali" maxlength="40">
   <button class="ghost" id="wLink">My payment link</button>
   <div class="addr" id="wLinkBox" hidden style="margin-top:10px"></div>
   <button class="ghost" id="wAdm" hidden>Admin panel</button>
@@ -445,9 +449,14 @@ $("aGo").onclick=async()=>{
   catch(e){const m={"auth/email-already-in-use":"This email already has an account. Sign in instead.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/weak-password":"Password is too weak.","auth/invalid-email":"Invalid email.","auth/operation-not-allowed":"Email sign-in is not enabled yet."};
     $("aErr").textContent=m[e.code]||"Something went wrong. Try again."}
   $("aGo").disabled=false};
+$("aFg").onclick=async()=>{
+  const em=$("aEm").value.trim();$("aErr").textContent="";
+  if(!em.includes("@")){$("aErr").textContent="Enter your email above first.";return}
+  try{await auth.sendPasswordResetEmail(em);toast("Password reset email sent")}
+  catch(e){$("aErr").textContent="Could not send the email. Check the address."}};
 $("wOut").onclick=()=>{auth.signOut();$("wLinkBox").hidden=true;show("home")};
 $("wLink").onclick=async()=>{
-  const l=location.origin+location.pathname+"#r="+b64e({n:user.email.split("@")[0].slice(0,40),u:user.uid,c:"BRQ-"+user.uid.slice(0,4).toUpperCase()});
+  const l=location.origin+location.pathname+"#r="+b64e({n:($("wName").value.trim()||"Buraq user").slice(0,40),u:user.uid,c:"BRQ-"+user.uid.slice(0,4).toUpperCase()});
   $("wLinkBox").textContent=l;$("wLinkBox").hidden=false;
   try{await navigator.clipboard.writeText(l);toast("Payment link copied")}catch(_){toast("Select the link and copy it")}};
 $("wDraw").onclick=()=>{$("xErr").textContent="";$("xBal").textContent=bal.toFixed(2)+" $";show("w2")};
@@ -582,6 +591,7 @@ const AR={
 "Support link is not set yet":"رابط الدعم غير مفعّل بعد",
 "Admin":"الإدارة","Payments to confirm":"دفعات للتأكيد","Withdrawals":"طلبات السحب","Users (tap to select)":"المستخدمون (اضغط للاختيار)","Adjust a balance":"تعديل رصيد",
 "Add +":"إضافة +","Subtract −":"خصم −","Credit wallet":"أضف للرصيد","Mark done":"تم الإرسال","Reject":"رفض","Completed (send first)":"تم (ابعت أول)",
+"Name shown to the person who pays you":"الاسم اللي بيظهر للي بدو يدفعلك","Buraq user":"مستخدم براق","Forgot password?":"نسيت كلمة السر؟","Enter your email above first.":"اكتب إيميلك فوق أولاً.","Password reset email sent":"انبعت إيميل لتغيير كلمة السر","Could not send the email. Check the address.":"ما قدرنا نبعت الإيميل. تأكد من العنوان.",
 "Ahmed":"أحمد","Ali":"علي","+963... or @username":"+963... أو @username","At least 8 characters":"8 أحرف على الأقل","Paste it after you send":"الصقه بعد ما تبعت",
 "User email":"إيميل المستخدم","Note":"ملاحظة","Back":"رجوع","Delete":"مسح"
 };
