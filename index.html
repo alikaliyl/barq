@@ -75,7 +75,7 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <div class="acts">
     <button class="act" id="aSend"><i><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i>Send</button>
     <button class="act" id="aRecv"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></i>Receive</button>
-    <button class="act" id="aTrack"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Track</button>
+    <button class="act" id="aWallet"><i><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 14h2"/></svg></i>Wallet</button>
     <button class="act" id="aHelp"><i><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i>Help</button>
   </div>
   <div class="card">
@@ -122,6 +122,9 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <label for="ra">Receiver wallet address (USDT – TRC20)</label>
   <input id="ra" placeholder="T..." autocapitalize="off" spellcheck="false">
   <div class="hint">The address starts with T and is 34 characters. Double-check it, transfers can't be reversed.</div>
+  <label for="sc">Your WhatsApp or Telegram</label>
+  <input id="sc" placeholder="+963... or @username" autocapitalize="off" spellcheck="false">
+  <div class="hint">So we can reach you about this order.</div>
   <div class="err" id="e2" role="alert"></div>
   <div class="spacer"></div>
   <button class="main" id="n2">Continue to pay</button>
@@ -160,6 +163,9 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <label for="rca">Your wallet address (USDT – TRC20)</label>
   <input id="rca" placeholder="T..." autocapitalize="off" spellcheck="false">
   <div class="hint">The address starts with T and is 34 characters. Double-check it, transfers can't be reversed.</div>
+  <label for="rct">Your WhatsApp or Telegram (optional)</label>
+  <input id="rct" placeholder="+963... or @username" autocapitalize="off" spellcheck="false">
+  <div class="hint">We use it to tell you when your money is sent.</div>
   <div class="note">Fee: <b id="rFee"></b>, deducted from the amount you receive.</div>
   <div class="err" id="er1" role="alert"></div>
   <div class="spacer"></div>
@@ -190,6 +196,8 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
     <div class="row t"><span id="pWho"></span><span id="pN">0.00 $</span></div>
   </div>
   <label for="psn">Your name</label><input id="psn" autocomplete="name" placeholder="Ahmed">
+  <label for="psc">Your WhatsApp or Telegram</label>
+  <input id="psc" placeholder="+963... or @username" autocapitalize="off" spellcheck="false">
   <div class="err" id="ep1" role="alert"></div>
   <div class="spacer"></div>
   <button class="main" id="pNext">Continue to pay</button>
@@ -209,8 +217,46 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <button class="main" id="pPaid">I paid</button>
 </section>
 
+<section class="screen" id="a1">
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button></div>
+  <h1 id="aTitle" style="font-size:1.8rem;margin:14px 0 4px">Sign in</h1>
+  <p style="color:var(--muted);margin:0">Your wallet shows the money we received for you.</p>
+  <label for="aEm">Email</label><input id="aEm" type="email" autocomplete="email" placeholder="you@email.com" autocapitalize="off">
+  <label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+  <div class="err" id="aErr" role="alert"></div>
+  <div class="spacer"></div>
+  <button class="main" id="aGo">Sign in</button>
+  <button class="ghost" id="aSw">Create a new account</button>
+</section>
+
+<section class="screen" id="w1">
+  <div class="top"><button class="back" data-go="home" aria-label="Back">‹</button><div class="chip" style="cursor:default" id="wMail"></div></div>
+  <div class="hero" style="margin:20px 0"><small>Wallet balance</small><h1 id="wBal">0.00 $</h1></div>
+  <div class="note">The balance updates after we confirm a payment sent to you.</div>
+  <button class="ghost" id="wLink">My payment link</button>
+  <div class="addr" id="wLinkBox" hidden style="margin-top:10px"></div>
+  <div class="spacer"></div>
+  <button class="main" id="wDraw">Withdraw</button>
+  <button class="ghost" id="wOut">Sign out</button>
+</section>
+
+<section class="screen" id="w2">
+  <div class="top"><button class="back" data-go="w1" aria-label="Back">‹</button><div class="chip" style="cursor:default"><small>Balance</small> <b id="xBal"></b></div></div>
+  <label for="xAmt">Amount to withdraw (USDT)</label>
+  <input id="xAmt" type="number" inputmode="decimal" min="1" step="0.01" placeholder="20">
+  <label for="xAd">Your wallet address (USDT – TRC20)</label>
+  <input id="xAd" placeholder="T..." autocapitalize="off" spellcheck="false">
+  <div class="hint">The address starts with T and is 34 characters. Double-check it, transfers can't be reversed.</div>
+  <div class="err" id="xErr" role="alert"></div>
+  <div class="spacer"></div>
+  <button class="main" id="xGo">Request withdrawal</button>
+</section>
+
 </div>
 <div id="toast" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // ===== Settings: edit these values =====
 const CONFIG = {
@@ -230,7 +276,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.g
 $("hRate").textContent=(CONFIG.FEE_RATE*100)+"% (min "+CONFIG.MIN_FEE+" $)";
 $("hMin").textContent=CONFIG.MIN_AMOUNT+" $";
 $("start").onclick=$("aSend").onclick=()=>show("s1");
-$("aTrack").onclick=()=>toast("Order tracking is coming soon");
+
 $("aHelp").onclick=()=>CONFIG.SUPPORT_URL?window.open(CONFIG.SUPPORT_URL,"_blank"):toast("Support link is not set yet");
 $("chipNet").onclick=()=>show("net");
 $("netTron").onclick=()=>show("s1");
@@ -265,13 +311,14 @@ $("n1").onclick=$("toBtn").onclick=toDetails;
 const tron=/^T[1-9A-HJ-NP-Za-km-z]{33}$/;
 let order=null;
 $("n2").onclick=()=>{
-  const sn=$("sn").value.trim(),rn=$("rn").value.trim(),ra=$("ra").value.trim(),c=calc();let e="";
+  const sn=$("sn").value.trim(),rn=$("rn").value.trim(),ra=$("ra").value.trim(),sc=$("sc").value.trim().slice(0,40),c=calc();let e="";
   if(!sn)e="Enter your name.";else if(!rn)e="Enter the receiver name.";
   else if(!tron.test(ra))e="Invalid wallet address. It must start with T and be 34 characters.";
+  else if(sc.length<5)e="Enter your WhatsApp or Telegram so we can reach you.";
   $("e2").textContent=e;if(e)return;
   $("toVal").textContent=rn+" ›";
   const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/-/g,"").slice(0,16);
-  order={public_id:id,type:"send",sender_name:sn,receiver_name:rn,receiver_address:ra,amount:c.a,fee:c.fee,total:c.total,status:"pending"};
+  order={public_id:id,type:"send",contact:sc,sender_name:sn,receiver_name:rn,receiver_address:ra,amount:c.a,fee:c.fee,total:c.total,status:"pending"};
   $("pA").textContent=c.a.toFixed(2)+" $";$("pF").textContent=c.fee.toFixed(2)+" $";$("pT").textContent=c.total.toFixed(2)+" $";
   $("payTot").textContent=c.total.toFixed(2)+" USDT";$("payAddr").textContent=CONFIG.PAY_ADDRESS;$("oid").textContent=id;
   $("e3").textContent="";$("paid").disabled=false;show("s3")};
@@ -303,11 +350,11 @@ $("rFee").textContent=(CONFIG.FEE_RATE*100)+"% (min "+CONFIG.MIN_FEE+" $)";
 $("aRecv").onclick=()=>show("r1");
 let link="";
 $("rMake").onclick=()=>{
-  const n=$("rcn").value.trim().slice(0,40),a=$("rca").value.trim();let e="";
+  const n=$("rcn").value.trim().slice(0,40),a=$("rca").value.trim(),t=$("rct").value.trim().slice(0,40);let e="";
   if(!n)e="Enter your name.";else if(!tron.test(a))e="Invalid wallet address. It must start with T and be 34 characters.";
   $("er1").textContent=e;if(e)return;
   const code="BRQ-"+rid(4);
-  link=location.origin+location.pathname+"#r="+b64e({n,a,c:code});
+  link=location.origin+location.pathname+"#r="+b64e({n,a,t,c:code});
   $("rCode").textContent=code;$("rLink").textContent=link;$("rCopy").textContent="Copy link";show("r2")};
 $("rCopy").onclick=async()=>{try{await navigator.clipboard.writeText(link);$("rCopy").textContent="Copied ✓"}catch(_){toast("Select the link and copy it manually")}};
 $("rShare").onclick=()=>{navigator.share?navigator.share({title:"Pay me with Buraq",url:link}).catch(()=>{}):toast("Sharing isn't supported here. Copy the link instead.")};
@@ -317,23 +364,24 @@ function loadLink(){
   const m=location.hash.match(/^#r=([\w-]+)$/);if(!m)return;
   try{
     const d=b64d(m[1]);
-    if(!d||typeof d.n!=="string"||!d.n.trim()||!tron.test(d.a)||!/^BRQ-[A-Z2-9]{4}$/.test(d.c))throw 0;
-    rcv={n:d.n.slice(0,40),a:d.a,c:d.c};
+    const w=typeof d.u==="string"&&/^[A-Za-z0-9]{20,40}$/.test(d.u);if(!d||typeof d.n!=="string"||!d.n.trim()||!(w||tron.test(d.a))||!/^BRQ-[A-Z0-9]{4}$/.test(d.c))throw 0;
+    rcv={n:d.n.slice(0,40),a:typeof d.a==="string"?d.a:"",u:w?d.u:"",c:d.c,t:typeof d.t==="string"?d.t.slice(0,40):""};
     $("pName").textContent=rcv.n;$("pWho").textContent=rcv.n+" receives";
-    $("pShort").textContent=rcv.a.slice(0,6)+"…"+rcv.a.slice(-6);
+    $("pShort").textContent=rcv.u?"Buraq Wallet account":rcv.a.slice(0,6)+"…"+rcv.a.slice(-6);
     show("p1");
   }catch(e){toast("This link is not valid")}
 }
 function pcalc(){const t=r2(parseFloat($("pAmt").value)||0);const fee=t>0?r2(Math.max(t*CONFIG.FEE_RATE,CONFIG.MIN_FEE)):0;return{t,fee,net:r2(t-fee)}}
 $("pAmt").oninput=()=>{const c=pcalc();$("pY").textContent=c.t.toFixed(2)+" $";$("pF2").textContent=c.fee.toFixed(2)+" $";$("pN").textContent=Math.max(c.net,0).toFixed(2)+" $"};
 $("pNext").onclick=()=>{
-  const c=pcalc(),sn=$("psn").value.trim().slice(0,40);let e="";
+  const c=pcalc(),sn=$("psn").value.trim().slice(0,40),sc=$("psc").value.trim().slice(0,40);let e="";
   if(!rcv)e="Open a valid payment link first.";
   else if(c.t<CONFIG.MIN_AMOUNT)e="Minimum amount is "+CONFIG.MIN_AMOUNT+" $.";
   else if(c.net<=0)e="Amount is too small.";
   else if(!sn)e="Enter your name.";
+  else if(sc.length<5)e="Enter your WhatsApp or Telegram so we can reach you.";
   $("ep1").textContent=e;if(e)return;
-  pord={public_id:rcv.c+"-"+rid(4),type:"receive",link_code:rcv.c,sender_name:sn,receiver_name:rcv.n,receiver_address:rcv.a,amount:c.net,fee:c.fee,total:c.t,status:"pending"};
+  pord={public_id:rcv.c+"-"+rid(4),type:"receive",link_code:rcv.c,contact:sc,receiver_contact:rcv.t||null,sender_name:sn,receiver_name:rcv.n,receiver_address:rcv.a||"wallet",receiver_uid:rcv.u||null,amount:c.net,fee:c.fee,total:c.t,status:"pending"};
   $("pPayTot").textContent=c.t.toFixed(2)+" USDT";$("pPayAddr").textContent=CONFIG.PAY_ADDRESS;$("pOid").textContent=pord.public_id;
   $("ep2").textContent="";$("pPaid").disabled=false;show("p2")};
 $("pCopy").onclick=async()=>{try{await navigator.clipboard.writeText(CONFIG.PAY_ADDRESS);$("pCopy").textContent="Copied ✓"}catch(_){toast("Select the address and copy it manually")}};
@@ -343,8 +391,45 @@ $("pPaid").onclick=async()=>{
   $("pPaid").disabled=true;$("ep2").textContent="";pord.txid_in=tx.toLowerCase();
   try{await saveOrder(pord);$("oid2").textContent=pord.public_id;show("s4")}
   catch(e){$("ep2").textContent="Could not save the order. Please try again.";$("pPaid").disabled=false}};
-$("again").addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search);$("ptx").value="";$("pAmt").value="";$("pCopy").textContent="Copy address";$("rcn").value="";$("rca").value=""});
+$("again").addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search);$("ptx").value="";$("pAmt").value="";$("pCopy").textContent="Copy address";$("rcn").value="";$("rca").value="";$("rct").value="";$("sc").value="";$("psc").value=""});
 loadLink();
+
+// ---- Accounts & wallet ----
+firebase.initializeApp({apiKey:CONFIG.FIREBASE_API_KEY,authDomain:CONFIG.FIREBASE_PROJECT+".firebaseapp.com",projectId:CONFIG.FIREBASE_PROJECT});
+const auth=firebase.auth(),db=firebase.firestore();
+let user=null,unsub=null,signup=false,bal=0;
+auth.onAuthStateChanged(u=>{
+  user=u;if(unsub){unsub();unsub=null}
+  if(u){$("wMail").textContent=u.email;
+    unsub=db.doc("balances/"+u.uid).onSnapshot(d=>{const x=d.exists?d.data().balance:0;bal=typeof x==="number"?x:0;$("wBal").textContent=bal.toFixed(2)+" $"},()=>{$("wBal").textContent="—"})}
+});
+$("aWallet").onclick=()=>show(user?"w1":"a1");
+$("aSw").onclick=()=>{signup=!signup;$("aTitle").textContent=signup?"Create account":"Sign in";$("aGo").textContent=signup?"Create account":"Sign in";$("aSw").textContent=signup?"I already have an account":"Create a new account"};
+$("aGo").onclick=async()=>{
+  const em=$("aEm").value.trim(),pw=$("aPw").value;$("aErr").textContent="";
+  if(!em.includes("@")||pw.length<8){$("aErr").textContent="Enter a valid email and a password of at least 8 characters.";return}
+  $("aGo").disabled=true;
+  try{signup?await auth.createUserWithEmailAndPassword(em,pw):await auth.signInWithEmailAndPassword(em,pw);$("aPw").value="";show("w1")}
+  catch(e){const m={"auth/email-already-in-use":"This email already has an account. Sign in instead.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/weak-password":"Password is too weak.","auth/invalid-email":"Invalid email.","auth/operation-not-allowed":"Email sign-in is not enabled yet."};
+    $("aErr").textContent=m[e.code]||"Something went wrong. Try again."}
+  $("aGo").disabled=false};
+$("wOut").onclick=()=>{auth.signOut();$("wLinkBox").hidden=true;show("home")};
+$("wLink").onclick=async()=>{
+  const l=location.origin+location.pathname+"#r="+b64e({n:user.email.split("@")[0].slice(0,40),u:user.uid,c:"BRQ-"+user.uid.slice(0,4).toUpperCase()});
+  $("wLinkBox").textContent=l;$("wLinkBox").hidden=false;
+  try{await navigator.clipboard.writeText(l);toast("Payment link copied")}catch(_){toast("Select the link and copy it")}};
+$("wDraw").onclick=()=>{$("xErr").textContent="";$("xBal").textContent=bal.toFixed(2)+" $";show("w2")};
+$("xGo").onclick=async()=>{
+  const a=r2(parseFloat($("xAmt").value)||0),ad=$("xAd").value.trim();let e="";
+  if(a<CONFIG.MIN_AMOUNT)e="Minimum withdrawal is "+CONFIG.MIN_AMOUNT+" $.";
+  else if(a>bal)e="Amount is more than your balance.";
+  else if(!tron.test(ad))e="Invalid wallet address. It must start with T and be 34 characters.";
+  $("xErr").textContent=e;if(e)return;
+  $("xGo").disabled=true;
+  try{await db.collection("withdrawals").add({uid:user.uid,email:user.email,amount:a,address:ad,status:"pending",created_at:new Date().toISOString()});
+    $("xAmt").value="";$("xAd").value="";toast("Withdrawal requested. We will send it soon.");show("w1")}
+  catch(x){$("xErr").textContent="Could not send the request. Try again."}
+  $("xGo").disabled=false};
 </script>
 </body>
 </html>
