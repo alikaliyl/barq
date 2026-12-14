@@ -261,10 +261,10 @@ input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5
   <h2>Withdrawals <span id="cW"></span></h2><div id="lW"></div>
   <h2>Adjust a balance</h2>
   <input id="adE" type="email" placeholder="User email" autocapitalize="off">
-  <input id="adA" type="number" step="0.01" placeholder="Amount (+ or -)" style="margin-top:8px">
+  <input id="adA" type="number" step="0.01" placeholder="Amount" min="0" style="margin-top:8px">
   <input id="adN" placeholder="Note" style="margin-top:8px">
   <div class="err" id="adErr" role="alert"></div>
-  <button class="main" id="adGo">Apply</button>
+  <div style="display:flex;gap:8px"><button class="main" id="adAdd" style="flex:1">Add +</button><button class="ghost" id="adSub" style="flex:1;margin:0">Subtract −</button></div>
 </section>
 
 </div>
@@ -499,9 +499,9 @@ function startAdmin(){
       L.appendChild(card([w.amount+" $ to "+w.address,w.email,"ID: "+d.id],[["Completed (send first)",()=>payout(w,d.id)],["Reject",()=>d.ref.update({status:"rejected"}),1]]))})},e=>toast("Withdrawals: "+e.code)));
 }
 $("wAdm").onclick=()=>{startAdmin();show("adm")};
-$("adGo").onclick=async()=>{
-  const em=$("adE").value.trim().toLowerCase(),a=r2(parseFloat($("adA").value)||0),n=$("adN").value.trim()||"Adjustment";$("adErr").textContent="";
-  if(!em||!a){$("adErr").textContent="Enter the email and an amount (+ or -).";return}
+const adj=async sign=>{
+  const em=$("adE").value.trim().toLowerCase(),a=sign*Math.abs(r2(parseFloat($("adA").value)||0)),n=$("adN").value.trim()||"Adjustment";$("adErr").textContent="";
+  if(!em||!a){$("adErr").textContent="Enter the email and an amount.";return}
   try{
     const q=await db.collection("users").where("email","==",em).limit(1).get();
     if(q.empty){$("adErr").textContent="No user with this email. They must sign in once.";return}
@@ -510,6 +510,7 @@ $("adGo").onclick=async()=>{
       t.set(db.doc("balances/"+uid),{balance:r2(cur+a)});t.set(ledger,{uid,amount:a,type:"adjust",note:n,created_at:now()})});
     toast("Done");$("adE").value="";$("adA").value="";$("adN").value=""
   }catch(e){$("adErr").textContent=e.message||"Failed"}};
+$("adAdd").onclick=()=>adj(1);$("adSub").onclick=()=>adj(-1);
 </script>
 </body>
 </html>
